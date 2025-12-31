@@ -1,13 +1,14 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import Header from './components/Header'
+import Footer from './components/Footer'
 import AddTransactionForm from './components/AddTransactionForm'
 import SetBudgetForm from './components/SetBudgetForm'
 
 function App() {
   const [transactions, setTransactions] = useState([])
   const [budgets, setBudgets] = useState([])
-  const [loading, setLoading] = useState(true)
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const [txRes, budgetRes] = await Promise.all([
         fetch('http://localhost:8000/transactions'),
@@ -18,16 +19,14 @@ function App() {
 
       setTransactions(txData)
       setBudgets(budgetData)
-      setLoading(false)
     } catch (err) {
       console.error('Error fetching data:', err)
-      setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     fetchData()
-  }, [])
+  }, [fetchData])
 
   const handleAddTransaction = async (newTx) => {
     try {
@@ -61,21 +60,14 @@ function App() {
 
   // Calculations
   const totalBalance = transactions.reduce((acc, tx) => acc + tx.amount, 0)
-  const incomeThisMonth = transactions.filter(tx => tx.amount > 0).reduce((acc, tx) => acc + tx.amount, 0)
   const spendingThisMonth = Math.abs(transactions.filter(tx => tx.amount < 0).reduce((acc, tx) => acc + tx.amount, 0))
 
   return (
-    <div className="min-h-screen bg-gray-100 text-gray-900 font-sans">
-      {/* Navbar */}
-      <nav className="bg-white shadow-sm p-4 flex justify-between items-center sticky top-0 z-10">
-        <h1 className="text-2xl font-bold text-blue-600">SpendWise</h1>
-        <div className="space-x-4">
-          <button className="text-gray-600 hover:text-blue-600">Dashboard</button>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans flex flex-col">
+      <Header />
 
       {/* Main Content */}
-      <main className="p-4 md:p-8 max-w-7xl mx-auto flex flex-col lg:flex-row gap-8">
+      <main className="flex-grow p-4 md:p-8 max-w-7xl mx-auto w-full flex flex-col lg:flex-row gap-8">
 
         {/* Left Column: Stats & Transactions */}
         <div className="flex-1 space-y-8">
@@ -159,6 +151,8 @@ function App() {
         </div>
 
       </main>
+      
+      <Footer />
     </div>
   )
 }
