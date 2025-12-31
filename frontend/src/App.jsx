@@ -3,6 +3,7 @@ import Header from './components/Header'
 import Footer from './components/Footer'
 import AddTransactionForm from './components/AddTransactionForm'
 import SetBudgetForm from './components/SetBudgetForm'
+import BudgetChart from './components/BudgetChart'
 
 function App() {
   const [transactions, setTransactions] = useState([])
@@ -63,7 +64,7 @@ function App() {
   const spendingThisMonth = Math.abs(transactions.filter(tx => tx.amount < 0).reduce((acc, tx) => acc + tx.amount, 0))
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans flex flex-col">
+    <div className="min-h-screen bg-slate-50 text-gray-900 font-sans flex flex-col">
       <Header />
 
       {/* Main Content */}
@@ -74,78 +75,75 @@ function App() {
 
           {/* Header */}
           <header>
-            <h2 className="text-3xl font-bold">Dashboard</h2>
-            <p className="text-gray-500">Welcome back! Here's your financial overview.</p>
+            <h2 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+              Dashboard
+            </h2>
+            <p className="text-gray-500 font-medium">Welcome back! Here's your financial overview.</p>
           </header>
 
           {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Total Balance */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3 className="text-gray-500 text-sm font-medium uppercase">Total Balance</h3>
-              <p className={`text-4xl font-bold mt-2 ${totalBalance >= 0 ? 'text-gray-900' : 'text-red-600'}`}>
+            <div className="relative overflow-hidden bg-gradient-to-br from-blue-500 to-blue-700 p-6 rounded-2xl shadow-lg text-white">
+              <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white opacity-10 rounded-full blur-xl"></div>
+              <h3 className="text-blue-100 text-sm font-semibold uppercase tracking-wider">Total Balance</h3>
+              <p className="text-4xl font-bold mt-2">
                 ${totalBalance.toFixed(2)}
               </p>
             </div>
 
             {/* Monthly Spending */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3 className="text-gray-500 text-sm font-medium uppercase">This Month's Spending</h3>
+            <div className="relative overflow-hidden bg-gradient-to-br from-purple-500 to-pink-600 p-6 rounded-2xl shadow-lg text-white">
+               <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white opacity-10 rounded-full blur-xl"></div>
+              <h3 className="text-purple-100 text-sm font-semibold uppercase tracking-wider">This Month's Spending</h3>
               <p className="text-4xl font-bold mt-2">${spendingThisMonth.toFixed(2)}</p>
             </div>
           </div>
 
-          {/* Budget Progress */}
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-bold mb-4">Budgets</h3>
-            <div className="space-y-6">
-              {budgets.map(budget => {
-                const spent = Math.abs(transactions
-                  .filter(tx => tx.category === budget.category && tx.amount < 0)
-                  .reduce((acc, tx) => acc + tx.amount, 0))
-                const percent = Math.min((spent / budget.limit) * 100, 100)
-
-                return (
-                  <div key={budget.category}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className="font-medium">{budget.category}</span>
-                      <span className="text-gray-500">${spent.toFixed(2)} / ${budget.limit.toFixed(2)}</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2.5">
-                      <div
-                        className={`h-2.5 rounded-full ${percent > 90 ? 'bg-red-500' : 'bg-blue-600'}`}
-                        style={{ width: `${percent}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                )
-              })}
-              {budgets.length === 0 && <p className="text-gray-400">No budgets set yet.</p>}
-            </div>
-          </div>
+          {/* Budget Chart (Replaced List) */}
+          <BudgetChart budgets={budgets} transactions={transactions} />
 
           {/* Recent Transactions */}
-          <div className="bg-white p-6 rounded-xl shadow-sm">
-            <h3 className="text-lg font-bold mb-4">Recent Transactions</h3>
-            <ul className="space-y-4">
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
+             <div className="flex items-center gap-2 mb-6">
+                <span className="p-2 bg-green-100 text-green-600 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+                      <path d="M10.464 8.746c.927-1.27 2.749-1.27 3.676 0l5.491 7.532c.85 1.166-.081 2.722-1.55 2.722h-11.99c-1.469 0-2.4-1.556-1.55-2.722l5.922-8.122ZM2.25 21.75a.75.75 0 0 0 .75.75h18a.75.75 0 0 0 .75-.75v-2a.75.75 0 0 0-.75-.75H3a.75.75 0 0 0-.75.75v2Z" />
+                    </svg>
+                </span>
+                <h3 className="text-xl font-bold text-gray-800">Recent Transactions</h3>
+            </div>
+            
+            <ul className="space-y-3">
               {transactions.slice().reverse().map((tx) => (
-                <li key={tx.id} className="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">
-                  <div>
-                    <p className="font-medium">{tx.title}</p>
-                    <p className="text-gray-400 text-sm">{tx.category} • {new Date(tx.date).toLocaleDateString()}</p>
+                <li key={tx.id} className="group flex justify-between items-center p-3 rounded-xl hover:bg-gray-50 transition-colors border border-transparent hover:border-gray-100">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg shadow-sm
+                        ${tx.amount < 0 ? 'bg-red-100 text-red-500' : 'bg-green-100 text-green-500'}`}>
+                        {tx.amount < 0 ? '↓' : '↑'}
+                    </div>
+                    <div>
+                      <p className="font-bold text-gray-800">{tx.title}</p>
+                      <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">{tx.category} • {new Date(tx.date).toLocaleDateString()}</p>
+                    </div>
                   </div>
-                  <span className={`font-bold ${tx.amount < 0 ? 'text-red-500' : 'text-green-500'}`}>
+                  <span className={`font-bold text-lg ${tx.amount < 0 ? 'text-red-500' : 'text-green-500'}`}>
                     {tx.amount < 0 ? '-' : '+'}${Math.abs(tx.amount).toFixed(2)}
                   </span>
                 </li>
               ))}
-              {transactions.length === 0 && <p className="text-gray-400">No transactions yet.</p>}
+              {transactions.length === 0 && (
+                  <div className="text-center py-8 text-gray-400">
+                      <p>No transactions yet.</p>
+                      <p className="text-sm">Add one to get started!</p>
+                  </div>
+              )}
             </ul>
           </div>
         </div>
 
         {/* Right Column: Actions */}
-        <div className="w-full lg:w-80 space-y-6">
+        <div className="w-full lg:w-96 space-y-6">
           <AddTransactionForm onAdd={handleAddTransaction} />
           <SetBudgetForm onSetBudget={handleSetBudget} />
         </div>
@@ -156,5 +154,6 @@ function App() {
     </div>
   )
 }
+
 
 export default App
